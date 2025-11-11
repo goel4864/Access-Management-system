@@ -1,0 +1,302 @@
+Installation of postgres
+----------------------------
+sudo apt update
+sudo apt install postgresql postgresql-contrib -y
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+
+sudo systemctl status postgresql
+
+psql -U postgres -h localhost -W : login to postgres database
+
+sudo -u postgres psql
+ALTER USER postgres WITH PASSWORD 'password';
+CREATE DATABASE ams;
+
+Access to database ams :  psql -U postgres -h localhost -d ams
+PASSWORD : admin123
+\dt : view all tables
+
+
+TO RESET SEQUENCE ID
+---------------------
+SELECT pg_get_serial_sequence('users', 'id');
+ALTER SEQUENCE users_id_seq RESTART WITH 1;
+
+ON DELETE CASCADE
+--------------------
+ALTER TABLE files
+ADD CONSTRAINT fk_folder
+FOREIGN KEY (folder_id)
+REFERENCES folders(id)
+ON DELETE CASCADE;
+
+ALTER TABLE user_folder_accesses
+ADD CONSTRAINT fk_folder_access
+FOREIGN KEY (folder_id)
+REFERENCES folders(id)
+ON DELETE CASCADE;
+
+
+Installation of swagger
+-----------------------------w
+go install github.com/swaggo/swag/cmd/swag@latest
+echo 'export PATH=$PATH:$(go env GOPATH)/bin' >> ~/.bashrc
+source ~/.bashrc
+swag --version
+swag init
+
+COMMANDS
+
+---------
+
+
+e03103@GGNS1LTE03103:~$ curl -X POST http://localhost:8081/api/auth/signup -H "Content-Type: application/json" -d '{"username": "testuser", "password": "testpassword"}'
+{"error":"Key: 'SignupRequest.Email' Error:Field validation for 'Email' failed on the 'required' tag"}
+
+AUTHENTICATION
+-----------------
+
+SIGNUP NEW USER
+----------------
+e03103@GGNS1LTE03103:~$ curl -X POST http://localhost:8081/api/auth/signup -H "Content-Type: application/json" -d '{"username": "testuser", "password": "testpassword", "email": "testuser@example.com"}'
+{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDcyODkyNDAsImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.Fg_Czuc7xVVnEhf1aTaG5oqh4cpo2zSEVsGPx35EZPs","user":{"email":"testuser@example.com","id":1,"username":"testuser"}}
+
+LOGIN USER
+-------------
+curl -X POST http://localhost:8081/api/auth/login -H "Content-Type: application/json" -d '{"username": "testuser","password": "testpassword", "email": "testuser@example.com"}'
+{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDcyOTE4ODAsImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.Ceaot_2rTtK35-sVrGVUUv4-lnsxPUo_11S6KGgNIv8","user":{"email":"testuser@example.com","id":1,"username":"testuser"}}
+
+
+PROFILE
+----------
+curl -X GET http://localhost:8080/api/auth/profile \
+  -H "Authorization: Bearer <your_jwt_token>"
+
+LOGOUT
+-------
+
+curl -X POST http://localhost:8081/api/auth/logout \
+  -H "Authorization: Bearer "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5ODM5MDAsImlhdCI6MTc0Nzg5NzUwMCwiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.Vo4z-"
+  
+  
+LIST ALL FOLDERS for a prticular user(FOLDER NAME ADD KRO)
+-----------------
+e03103@GGNS1LTE03103:~$ curl -X GET http://localhost:8081/api/folders -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5OTU0NTAsImlhdCI6MTc0NzkwOTA1MCwiaWQiOjEsInVzZXJuYW1lIjoidGVzdHVzZXIifQ.vk5VM8O5fl_xOAQuORNPQ4-b81AQcZmOLFcBr5M-vRo"
+
+CREATE A NEW FOLDER
+--------------------
+curl -X POST http://localhost:8081/api/folders -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5NzgzODYsImlhdCI6MTc0Nzg5MTk4NiwiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.oJZ58h4C-3PFz2LfYyt2mDZDAF3Norp_680LXPXjgys -d '{"name" : "Try Folder Admin","description": "New folder craeted for user 1"}'
+{"id":1,"name":"Try Folder","owner_id":1,"owner":{"id":0,"username":"","email":"","created_at":"0001-01-01T00:00:00Z","updated_at":"0001-01-01T00:00:00Z"},"created_at":"2025-05-15T12:57:51.192904366+05:30","updated_at":"2025-05-15T12:57:51.192904366+05:30"}
+
+LIST A SPECIFIC FOLDER
+------------------------
+curl -X GET http://localhost:8081/api/folders/6 -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5OTUyNzMsImlhdCI6MTc0NzkwODg3MywiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.iVuGqk5BrA5KckkfjHbo6ksx8iYVMApRMFpu38JWCFg"
+
+UPDATE Access (EMAIL AS JSON DATA -D)
+----------------
+curl -X PUT http://localhost:8081/api/folders/1/access \://localhost:8081/api/folders/2/access \
+  -H "Authorization: Bearer  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc3MTcwMTIsImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.fH0KbPlDmYp8S9BpXKmbaVzUYP1DHs6z6zApPUa88gE" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_email": "testuser@example.com",
+    "role": "viewer"
+  }'
+{"message":"Access updated successfully"}
+
+
+curl -X PUT http://localhost:8081/api/folders/3/access \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc3MTcwMTIsImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.fH0KbPlDmYp8S9BpXKmbaVzUYP1DHs6z6zApPUa88gE" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_email": "testuser@example.com",
+    "role": "viewer"
+  }'
+REVOKE Access (EMAIL AS QUERY PARAMETER)
+--------------
+curl -X DELETE "http://localhost:8081/api/folders/1/access?user_email=testuser@example.com" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczODE3NjksImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.NLeE3UNeizxYdBH9GYWpmUG7JTT70sfA_q8dnItdRb4"
+  
+curl -X DELETE "http://localhost:8081/api/folders/2/access?user_email=testuser@example.com" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczODE3NjksImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.NLeE3UNeizxYdBH9GYWpmUG7JTT70sfA_q8dnItdRb4"
+{"message":"Access revoked successfully"}e
+
+
+CRAETE FILE IN FOLDER (file vth same name is created)
+--------------------------
+curl -X POST \
+  http://localhost:8081/api/folders/5/files \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5NzQ3ODAsImlkIjoyLCJ1c2VybmFtZSI6InRlc3R1c2VyMiJ9.cNLg8iDvt0NvgENbRRTlHHWSK7n58EQk4TsiGaHf3OQ" \
+  -d '{
+    "name": "folder5_file1.txt",
+    "content": "This is the content of my text file 1 of folder 5."
+  }'
+{"id":1,"name":"example.txt","content":"This is the content of my text file.","folder_id":1,"folder":{"id":0,"name":"","owner_id":0,"owner":{"id":0,"username":"","email":"","created_at":"0001-01-01T00:00:00Z","updated_at":"0001-01-01T00:00:00Z"},"created_at":"0001-01-01T00:00:00Z","updated_at":"0001-01-01T00:00:00Z"},"created_at":"2025-05-19T10:49:26.734528972+05:30","updated_at":"2025-05-19T10:49:26.734528972+05:30"}
+
+RETRIVE ALL FILES in a FOLDERS
+--------------------------------
+curl -X GET http://localhost:8081/api/folders/5/files   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5OTUyNzMsImlhdCI6MTc0NzkwODg3MywiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.iVuGqk5BrA5KckkfjHbo6ksx8iYVMApRMFpu38JWCFg"
+{"error":"Insufficient permissions"}
+
+curl -X GET   http://localhost:8081/api/folders/5/files   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5ODM5ODgsImlhdCI6MTc0Nzg5NzU4OCwiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.wPrCb7UgMzD4myQeSo0wIsu5_NkleaoKVFxmq8IuJsU"8IuJsU"
+[{"id":3,"name":"folder4_file1.txt","content":"This is the content of my text file 1.","folder_id":4,"folder":{"id":0,"name":"","owner_id":0,"owner":{"id":0,"username":"","email":"","created_at":"0001-01-01T00:00:00Z","updated_at":"0001-01-01T00:00:00Z"},"created_at":"0001-01-01T00:00:00Z","updated_at":"0001-01-01T00:00:00Z"},"created_at":"2025-05-19T14:23:31.576027+05:30","updated_at":"2025-05-19T14:23:31.576027+05:30"}]
+
+
+DELETE THE FOLDER AND ITS CONTENT(Check folder existence , admin access , delete all files in folder , delete all access records for this folder , delete the folder itself )
+----------------------------------
+ curl -X DELETE http://localhost:8081/api/folders/4 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc4NTAyMDQsImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.jvTm0loLGTcbbXZYU0bb5eskgol7NePHfF65XOf45Ao"
+{"error":"Access denied"}
+
+curl -X DELETE http://localhost:8081/api/folders/4 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc4NTAyMDQsImlkIjoxLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.jvTm0loLGTcbbXZYU0bb5eskgol7NePHfF65XOf45Ao"
+{"message":"Folder deleted successfully"}
+
+  
+Retrive folder metadata
+---------------------------
+{
+  "folder_id": 2,
+  "folder_name": "Reports",
+  "owner": {
+    "id": 1,
+    "username": "testuser",
+    "email": "testuser@example.com"
+  },
+  "created_at": "2024-06-01T12:00:00Z",
+  "permissions": [
+    {
+      "user_id": 1,
+      "username": "testuser",
+      "role": "admin"
+    },
+    {
+      "user_id": 2,
+      "username": "john",
+      "role": "viewer"
+    }
+  ]
+}
+
+curl -X GET http://localhost:8081/api/folders/5/metadata   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5OTUyNzMsImlhdCI6MTc0NzkwODg3MywiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.iVuGqk5BrA5KckkfjHbo6ksx8iYVMApRMFpu38JWCFg"
+{"created_at":"2025-05-19T14:13:28.663368+05:30","folder_id":3,"name":"Try Folder Viewer","owner":{"email":"testuser@example.com","id":1,"username":"testuser"},"permissions":[{"role":"viewer","user_id":1,"username":"testuser"}]}
+
+SPECIFIC FILES DETAILS
+------------------------
+curl -X GET http://localhost:8081/api/files/5/4 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5NzQ3ODAsImlkIjoyLCJ1c2VybmFtZSI6InRlc3R1c2VyMiJ9.cNLg8iDvt0NvgENbRRTlHHWSK7n58EQk4TsiGaHf3OQ"
+
+
+UPDATE FOLDER DETAILS
+------------------------
+curl -X PUT http://localhost:8081/api/folders/6 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5ODM5ODgsImlhdCI6MTc0Nzg5NzU4OCwiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.wPrCb7UgMzD4myQeSo0wIsu5_NkleaoKVFxmq8IuJsU" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Updated Folder Admin",
+        "description": "Updated folder description"
+      }'
+
+
+GET FILE DETAILS
+-----------------
+curl -X GET http://localhost:8081/api/files/5/4   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHA
+iOjE3NDc5ODM5ODgsImlhdCI6MTc0Nzg5NzU4OCwiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.wPrCb7UgMzD4myQeSo0wIsu5_NkleaoKVFxmq8IuJsU"
+{"id":4,"name":"folder5_file1.txt","content":"This is the content of my text file 1 of folder 5.","folder_id":5,"created_at":"2025-05-22T10:05:33.081702+05:30","updated_at":"2025-05-22T10:05:33.081702+05:30"}
+
+UPDATE FILE DETAILS
+---------------------
+curl -X PUT http://localhost:8081/api/files/5/4 \api/files/5/4 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5ODM5ODgsImlhdCI6MTc0Nzg5NzU4OCwiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.wPrCb7UgMzD4myQeSo0wIsu5_NkleaoKVFxmq8IuJsU" \
+  
+  
+  
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Updated File Name.txt",
+        "content": "This is the updated file with id : 4 and folder id : 5 content."
+      }'
+{"id":4,"name":"Updated File Name.txt","content":"This is the updated file content.","folder_id":5,"created_at":"2025-05-22T10:05:33.081702+05:30","updated_at":"2025-05-22T14:15:08.512215747+05:30"}
+
+
+	  
+	  
+
+
+
+
+Use case
+----------
+Akanksha (1, "password_akanksha") : eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDg0OTY4MDYsImlkIjoxLCJ1c2VybmFtZSI6ImFrYW5rc2hhIn0.4g1pdFaZDkxJXBXCmqzvLSE_kMSumgXaahsz7zOACYA
+Folder_1_ak
+
+Deepti (2,password_anjali):
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDg0OTY4MzksImlkIjoyLCJ1c2VybmFtZSI6ImFuamFsaSJ9.5H_TsziqR8X5ahtoYFGW9gl-f6uy87ueAbqqC5iPQv0
+Folder_1_de
+
+
+Trouble shootings(Resolved)
+------------------------------
+Issues with earlier approach
+Problem 1
+----------
+	Folder 1 	Folder 2
+	(Admin Access- User 1)	(Admin Access-User 2)
+User 1 (JWT Token 1) – Folder 1	Y	-
+User 2 (JWT Token 2)- Folder 2	-	y
+
+	Folder 1 	Folder 2
+	(Editor Access- User 1)	(Admin Access-User 2)
+User 1 (JWT Token 1) – Folder 1	Y (only those api endpoints that need editor access will run)	-
+User 2 (JWT Token 2)- Folder 2	-	y
+
+Folder : folder_id : 5 , owner_id : 2
+If try to access folder using jwt token of owner_id : 1 it shows nothing
+curl -X GET http://localhost:8081/api/folders/5 -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5OTU0NTAsImlhdCI6MTc0NzkwOTA1MCwiaWQiOjEsInVzZXJuYW1lIjoidGVzdHVzZXIifQ.vk5VM8O5fl_xOAQuORNPQ4-b81AQcZmOLFcBr5M-vRo"
+[]
+curl -X GET http://localhost:8081/api/folders/5 -H "Authorization: Bearer 
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDc5OTUyNzMsImlhdCI6MTc0NzkwODg3MywiaWQiOjIsInVzZXJuYW1lIjoidGVzdHVzZXIyIn0.iVuGqk5BrA5KckkfjHbo6ksx8iYVMApRMFpu38JWCFg"
+[{"id":5,"user_id":2,"folder_id":5,"role":"admin","created_at":"2025-05-21T15:08:45.539929+05:30","updated_at":"2025-05-21T15:08:45.539929+05:30"}]
+
+Problem 2
+I have 2 users and 3 roles for particular user can be possible (editor/viewer/admin) and say i have 2 folders Folder 1 is created by user 1 and Folder 2 is created by user 2 also each folder can have one of 3 access (edit/view/both)
+
+Approach
+--------------
+Folder Accesses : EDIT / VIEW / BOTH
+	User Roles	Jwt Token	Folder1 (User 1)	Folder2(User 2)	Folder3(User2)
+			Edit	View	Both	Edit	View	Both	Edit	Viewer	Both
+User 01	Editor	Jwt_e_01							y		
+	Admin/Owner	Jwt_a_01			Y						
+	Viewer	Jwt_v_01					y				
+User 02	Editor	Jwt_e_02									
+	Admin/Owner	Jwt_a_02						Y			y
+	Viewer	Jwt_v_02									
+
+Challenge : How I should generate jwt token and how i should maintain access per user per folder
+
+Problem 2 
+--------------
+Currently 
+UserID | FolderID | Role
+-------------------------
+1      | 1        | admin
+2      | 2        | admin
+2      | 3        | editor
+
+Approch 1
+If User 1 makes a request to GET /folders/2/files, middleware checks:
+•	Is User 1 assigned a role for Folder 2?
+•	Yes → Role = viewer
+•	Required role = viewer →  allowed
+If User 1 tries DELETE /folders/2 → required role = admin
+•	Actual role = viewer → denied
+UserID | FolderID | Role
+-------------------------
+1      | 1        | admin
+1      | 2        | viewer
+2      | 2        | admin
+3	|
+
+
